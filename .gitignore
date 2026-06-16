@@ -1,0 +1,24 @@
+# STM32CubeIDE / Eclipse
+Debug/
+Release/
+.metadata/
+
+# Build outputs
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.hex
+*.bin
+*.map
+*.list
+*.lst
+
+# Local/editor files
+*.launch
+.vscode/
+.idea/
+*.log
+Thumbs.db
+desktop.ini
