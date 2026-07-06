@@ -20,5 +20,6 @@ Release/
 .vscode/
 .idea/
 *.log
+*.bak
 Thumbs.db
 desktop.ini

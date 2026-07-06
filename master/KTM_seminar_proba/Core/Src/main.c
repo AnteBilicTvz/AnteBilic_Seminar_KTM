@@ -216,19 +216,19 @@ HAL_TIM_Base_Start_IT(&htim3);
 	  if (imu_ticks > 0) {
 
 	      imu_ticks = 0;
-	  HAL_I2C_Mem_Read(&hi2c2, MPU9250_ADDR, ax_addr_h, 1, raw_data_a, 6, HAL_MAX_DELAY); // burst-reading registers
+	  HAL_I2C_Mem_Read(&hi2c2, MPU9250_ADDR, ax_addr_h, 1, raw_data_a, 6, 25); // burst-reading registers
 
 	  ax = (int16_t)((raw_data_a[0]<<8) | raw_data_a[1]);
 	  ay = (int16_t)((raw_data_a[2]<<8) | raw_data_a[3]);
 	  az = (int16_t)((raw_data_a[4]<<8) | raw_data_a[5]);
 
-	  HAL_I2C_Mem_Read(&hi2c2, MPU9250_ADDR, gx_addr_h, 1, raw_data_g, 6, HAL_MAX_DELAY); // burst-reading registers
+	  HAL_I2C_Mem_Read(&hi2c2, MPU9250_ADDR, gx_addr_h, 1, raw_data_g, 6, 25); // burst-reading registers
 
 	  gx = (int16_t)((raw_data_g[0]<<8) | raw_data_g[1]);
 	  gy = (int16_t)((raw_data_g[2]<<8) | raw_data_g[3]);
 	  gz = (int16_t)((raw_data_g[4]<<8) | raw_data_g[5]);
 
-	  HAL_I2C_Mem_Read(&hi2c2, AK8963_addr, 0x03, 1, raw_data_m, 7, HAL_MAX_DELAY);
+	  HAL_I2C_Mem_Read(&hi2c2, AK8963_addr, 0x03, 1, raw_data_m, 7, 25);
 
 	  if (raw_data_m[6] & 0x08) {
 		  HAL_IWDG_Refresh(&hiwdg);
@@ -324,15 +324,25 @@ HAL_TIM_Base_Start_IT(&htim3);
 	      } else {
 	          tx_status = HAL_BUSY;
 	      }
-	      printf("TX:%d  State:%lu  Err:%lu  Yaw:%d  Pitch:%d\r\n",
-	             tx_status,
-	             HAL_I2C_GetState(&hi2c1),
-	             HAL_I2C_GetError(&hi2c1),
-	             yaw_send,
-	             pitch_send);
+
 
 
 	  }
+	  uint8_t who = 0;
+
+	 	      HAL_StatusTypeDef mpu_status =
+	 	          HAL_I2C_Mem_Read(&hi2c2,
+	 	                           MPU9250_ADDR,
+	 	                           0x75,
+	 	                           I2C_MEMADD_SIZE_8BIT,
+	 	                           &who,
+	 	                           1,
+	 	                           100);
+
+	 	      printf("MPU status:%d WHO:0x%02X I2C2err:%lu\r\n",
+	 	             (int)mpu_status,
+	 	             who,
+	 	             (unsigned long)HAL_I2C_GetError(&hi2c2));
 	 HAL_IWDG_Refresh(&hiwdg);
 	  }
 	  //shifitng data to create two complement values
